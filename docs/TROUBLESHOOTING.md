@@ -8,6 +8,7 @@ If the answer isn't here, please [open an issue](https://github.com/OathWallet/S
 - [Keyboard and mouse](#keyboard-and-mouse)
 - [Clipboard and file transfer](#clipboard-and-file-transfer)
 - [Network and sound](#network-and-sound)
+- [USB devices](#usb-devices)
 - [Performance](#performance)
 - [Storage and snapshots](#storage-and-snapshots)
 - [macOS permissions](#macos-permissions)
@@ -158,6 +159,23 @@ Items that password managers copy as concealed are never sent to Windows on purp
 <summary><b>No sound</b></summary>
 
 Check that **Sound** is on in the VM's **Settings…** and that your Mac's output device and volume are set. Windows plays through **High Definition Audio Device**.
+</details>
+
+## USB devices
+
+<details>
+<summary><b>A USB device doesn't show up in Windows</b></summary>
+
+- Check that the device is turned on under **USB devices** in the VM's **Settings…**. Changes apply the next time the VM starts.
+- If the device is marked **In use by macOS**, a macOS driver holds it and QEMU can't take it over.
+- Look for `libusb` errors in the VM's `qemu.log` (see [Log files](#log-files)). Lines like `libusb_kernel_driver_active: -5 [NOT_FOUND]` are harmless.
+- In Windows' Device Manager, a device with a warning icon needs an ARM64 driver. x64 drivers can't load on Windows on Arm.
+</details>
+
+<details>
+<summary><b>A program doesn't find its USB-to-serial dongle</b></summary>
+
+Some programs look for their dongle through `serenum`, a Windows filter driver that x64 serial drivers often install. Windows on Arm doesn't include `serenum`, so the program may wait forever even though the COM port works. Check whether the device appears under `HKLM\SYSTEM\CurrentControlSet\Services\serenum\Enum` on a PC where the program works.
 </details>
 
 ## Performance

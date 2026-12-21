@@ -71,36 +71,49 @@ for p in "$SCRIPT_DIR"/patches/qemu/*.patch; do
   fi
 done
 
+# aarch64: Windows 11 on ARM at native speed via Apple's Hypervisor.framework (HVF)
+# x86_64:  Windows 10/11 x64 through full CPU emulation (TCG)
+# shellcheck disable=SC2054  # the commas belong to --target-list's value
+CONFIGURE_ARGS=(
+  --prefix="$PREFIX"
+  --target-list=aarch64-softmmu,x86_64-softmmu
+  --enable-hvf
+  --enable-cocoa
+  --enable-vnc
+  --enable-slirp
+  --enable-png
+  --enable-zstd
+  --enable-tools
+  --enable-libusb  # USB device passthrough (usb-host)
+  --audio-drv-list=coreaudio
+  --disable-rust
+  --disable-docs
+  --disable-werror
+  --disable-gtk --disable-sdl --disable-sdl-image --disable-spice --disable-curses
+  --disable-gnutls --disable-nettle --disable-gcrypt
+  --disable-libssh --disable-curl --disable-capstone --disable-vde
+  --disable-usb-redir --disable-smartcard
+  --disable-vnc-jpeg --disable-vnc-sasl --disable-dbus-display
+  --disable-guest-agent --disable-xkbcommon --disable-snappy --disable-lzo
+  --disable-bzip2 --disable-lzfse --disable-libnfs --disable-libiscsi
+  --disable-brlapi --disable-virglrenderer --disable-opengl
+  --disable-pvg  # apple-gfx (macOS-guest GPU) uses APIs removed in the macOS 27 SDK
+)
+
+# Reconfigure from scratch when the options above changed since the last build.
+STAMP="build/siliconwin-configure-args"
+if [ -f build/build.ninja ] && [ "$(cat "$STAMP" 2>/dev/null)" != "${CONFIGURE_ARGS[*]}" ]; then
+  log "QEMU's configure options changed; starting a fresh QEMU build"
+  rm -rf build
+fi
+
 mkdir -p build
 cd build
 
 if [ ! -f build.ninja ]; then
   log "Configuring QEMU $QEMU_VERSION"
-  # aarch64: Windows 11 on ARM at native speed via Apple's Hypervisor.framework (HVF)
-  # x86_64:  Windows 10/11 x64 through full CPU emulation (TCG)
-  ../configure \
-    --prefix="$PREFIX" \
-    --target-list=aarch64-softmmu,x86_64-softmmu \
-    --enable-hvf \
-    --enable-cocoa \
-    --enable-vnc \
-    --enable-slirp \
-    --enable-png \
-    --enable-zstd \
-    --enable-tools \
-    --audio-drv-list=coreaudio \
-    --disable-rust \
-    --disable-docs \
-    --disable-werror \
-    --disable-gtk --disable-sdl --disable-sdl-image --disable-spice --disable-curses \
-    --disable-gnutls --disable-nettle --disable-gcrypt \
-    --disable-libssh --disable-curl --disable-capstone --disable-vde \
-    --disable-libusb --disable-usb-redir --disable-smartcard \
-    --disable-vnc-jpeg --disable-vnc-sasl --disable-dbus-display \
-    --disable-guest-agent --disable-xkbcommon --disable-snappy --disable-lzo \
-    --disable-bzip2 --disable-lzfse --disable-libnfs --disable-libiscsi \
-    --disable-brlapi --disable-virglrenderer --disable-opengl \
-    --disable-pvg  # apple-gfx (macOS-guest GPU) uses APIs removed in the macOS 27 SDK
+  ../configure "${CONFIGURE_ARGS[@]}"
+  printf '%s' "${CONFIGURE_ARGS[*]}" > "../$STAMP"
 fi
 
 log "Compiling QEMU with $JOBS jobs"

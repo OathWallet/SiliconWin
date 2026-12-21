@@ -34,13 +34,13 @@ The first run builds the third-party runtime (QEMU, UEFI firmware, TPM), which t
 Install the Homebrew packages:
 
 ```bash
-brew install glib pixman libpng zstd llvm lld openssl@3 gnutls libtasn1 \
+brew install glib pixman libpng zstd libusb llvm lld openssl@3 gnutls libtasn1 \
              autoconf automake libtool pkgconf
 ```
 
 | Packages | Needed for |
 | --- | --- |
-| `glib`, `pixman`, `libpng`, `zstd` | QEMU |
+| `glib`, `pixman`, `libpng`, `zstd`, `libusb` | QEMU (`libusb` for USB device passthrough) |
 | `llvm`, `lld` | The UEFI firmware (edk2's `CLANGDWARF` toolchain) |
 | `openssl@3`, `gnutls`, `libtasn1`, `autoconf`, `automake`, `libtool`, `pkgconf` | libtpms and swtpm |
 

@@ -95,6 +95,8 @@ struct VMConfiguration: Codable, Identifiable, Equatable {
     var soundEnabled = true
     /// Software TPM 2.0 (swtpm), for Windows 11 features like BitLocker.
     var tpmEnabled = true
+    /// USB devices of the Mac that Windows takes over while the VM runs.
+    var usbDevices: [USBDeviceSelection] = []
     var macAddress = VMConfiguration.randomMACAddress()
     var setup = UnattendedSetup()
     var installState = InstallState.notInstalled
@@ -128,6 +130,7 @@ struct VMConfiguration: Codable, Identifiable, Equatable {
         networkEnabled = try c.decodeIfPresent(Bool.self, forKey: .networkEnabled) ?? true
         soundEnabled = try c.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? true
         tpmEnabled = try c.decodeIfPresent(Bool.self, forKey: .tpmEnabled) ?? true
+        usbDevices = try c.decodeIfPresent([USBDeviceSelection].self, forKey: .usbDevices) ?? []
         macAddress = try c.decodeIfPresent(String.self, forKey: .macAddress) ?? Self.randomMACAddress()
         setup = try c.decodeIfPresent(UnattendedSetup.self, forKey: .setup) ?? UnattendedSetup()
         installState = try c.decodeIfPresent(InstallState.self, forKey: .installState) ?? .notInstalled

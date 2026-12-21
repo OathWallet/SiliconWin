@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **USB device passthrough.** A new **USB devices** section in the VM's settings hands USB devices from the Mac to Windows. QEMU is now built with libusb (`brew install libusb`).
+
 ### Fixed
 
 - `Scripts/build-qemu.sh` creates its Python virtual environment with Homebrew's Python. With `/usr/bin` first in `PATH`, it used Apple's Python 3.9, and QEMU's `configure` failed with "found no usable tomli". An existing environment with Python older than 3.11 is replaced.

@@ -132,6 +132,7 @@ Windows 11.winvm/
 | Resolution | `-fw_cfg name=opt/siliconwin/resolution,string=WxH` | Read by SiliconWin's firmware |
 | Display | `-device ramfb` | A simple framebuffer. Windows on Arm drives it through the firmware's GOP. |
 | USB | `qemu-xhci` with `usb-kbd` and `usb-tablet` | The tablet gives absolute pointer positions, so the mouse is never captured |
+| USB passthrough | `usb-host,vendorid=…,productid=…` on the xHCI bus, one per device selected in the VM's settings | QEMU takes the Mac's device over through libusb. A device that isn't connected at start is attached when it's plugged in. |
 | Disk | `nvme` on a raw `disk.img` with `discard=unmap,detect-zeroes=unmap,cache=writeback` | Windows has a built-in NVMe driver |
 | Installer and tools discs | `usb-storage` with `media=cdrom` | Windows on Arm boots from USB CD drives |
 | Network | `virtio-net-pci` on `-netdev user` (slirp NAT) | Locally administered MAC in `52:54:00:xx:xx:xx` |

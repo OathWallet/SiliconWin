@@ -115,6 +115,14 @@ struct QEMULaunchPlan {
             add("-device", config.guest.architecture == .arm64 ? "tpm-tis-device,tpmdev=tpm0" : "tpm-tis,tpmdev=tpm0")
         }
 
+        // USB devices of the Mac, taken over through libusb. A device that
+        // isn't connected yet is attached as soon as it's plugged in.
+        for (index, device) in config.usbDevices.enumerated() {
+            let vendor = String(format: "0x%04x", device.vendorID)
+            let product = String(format: "0x%04x", device.productID)
+            add("-device", "usb-host,bus=xhci.0,vendorid=\(vendor),productid=\(product),id=usbhost\(index)")
+        }
+
         // Entropy, guest agent channel and sound.
         add("-device", "virtio-rng-pci")
         add("-device", "virtio-serial-pci,id=vser")
