@@ -11,6 +11,7 @@ This guide walks you through creating a Windows virtual machine with SiliconWin 
 - [Display and resolution](#display-and-resolution)
 - [Snapshots](#snapshots)
 - [Virtual machine settings](#virtual-machine-settings)
+  - [USB devices](#usb-devices)
 - [App settings](#app-settings)
 - [Activating Windows](#activating-windows)
 - [Managing virtual machines](#managing-virtual-machines)
@@ -191,7 +192,18 @@ Open a stopped VM's **Settings…** to change:
 | Windows disk | Can only grow. Afterwards, extend the C: partition in Windows' **Disk Management**. |
 | Display | See [Display and resolution](#display-and-resolution) |
 | Network, sound | Turn the virtual network card or sound card on or off |
+| USB devices | Pass USB devices from your Mac to Windows. See [USB devices](#usb-devices). |
 | Installation | Shows the installation status. Lets you detach the installer manually, or reinstall Windows from an ISO. |
+
+### USB devices
+
+The **USB devices** section lists the devices connected to your Mac. Turn a device on to hand it to Windows the next time the VM starts. Click **Refresh** after plugging a device in.
+
+- While the VM runs, Windows owns the device and the Mac can't use it. When the VM shuts down, the Mac gets it back.
+- A selected device that isn't connected stays in the list as **Not connected**. If you plug it in while the VM runs, Windows gets it automatically.
+- Devices marked **In use by macOS** have a macOS driver, for example drives, keyboards and audio interfaces. They usually can't be passed through.
+- Windows on Arm needs an ARM64 driver for the device. Windows Update often has one; x64 drivers don't work.
+- Devices are matched by vendor and product ID. If two identical devices are connected, Windows gets the first one.
 
 ## App settings
 

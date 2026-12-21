@@ -339,6 +339,9 @@ struct MachineOverview: View {
                     spec("display", "Display", machine.config.resolution.label)
                     spec("network", "Network", machine.config.networkEnabled ? "Shared with the Mac (NAT)" : "Off")
                     spec("speaker.wave.2", "Sound", machine.config.soundEnabled ? "On" : "Off")
+                    if !machine.config.usbDevices.isEmpty {
+                        spec("cable.connector", "USB", machine.config.usbDevices.map(\.name).joined(separator: ", "))
+                    }
                     if machine.attachesInstaller, let iso = machine.config.installerISOPath {
                         spec("opticaldisc", "Installer", URL(fileURLWithPath: iso).lastPathComponent)
                     }

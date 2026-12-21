@@ -64,7 +64,7 @@ SiliconWin is written in Swift and needs Apple's compiler.
 3. Install the build dependencies:
 
    ```bash
-   brew install glib pixman libpng zstd llvm lld openssl@3 gnutls libtasn1 \
+   brew install glib pixman libpng zstd libusb llvm lld openssl@3 gnutls libtasn1 \
                 autoconf automake libtool pkgconf
    ```
 

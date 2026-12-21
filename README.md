@@ -53,6 +53,7 @@ Everything the virtual machine needs ships inside the app bundle. That includes 
 | 🕰️ **Instant snapshots** | Snapshots of the Windows disk, UEFI variables and TPM state are APFS clones. They take a second to create and only use space for what changes later. |
 | 💾 **Sparse disks** | A 1 TB virtual disk only uses the space Windows actually writes. TRIM inside Windows returns freed space to your Mac. |
 | 🌐 **Network and sound** | NAT networking (VirtIO) without root, and Intel HD Audio through CoreAudio. |
+| 🔌 **USB devices** | Pass USB devices from your Mac to Windows, such as a license dongle or a USB-to-serial adapter. |
 | 🧩 **Self-contained** | QEMU, the firmware, swtpm, the dylibs and the drivers all ship inside `SiliconWin.app`. A VM is one `.winvm` folder that you can move, back up or delete. |
 | 🧪 **x64 Windows (experimental)** | Windows 10 and Windows 11 x64 run through full x86 emulation (QEMU TCG). It works, but it is several times slower. |
 
@@ -74,7 +75,7 @@ SiliconWin is distributed as source code. The first build compiles QEMU, the UEF
 
 ```bash
 # 1. Build dependencies
-brew install glib pixman libpng zstd llvm lld openssl@3 gnutls libtasn1 \
+brew install glib pixman libpng zstd libusb llvm lld openssl@3 gnutls libtasn1 \
              autoconf automake libtool pkgconf
 
 # 2. Clone and build
@@ -132,7 +133,7 @@ flowchart LR
 ```
 
 - **The app** is written in SwiftUI. It starts one QEMU process per VM and controls it through **QMP**, QEMU's JSON protocol, over a Unix socket. It shows the screen with its own **RFB (VNC) client**: the client writes pixels into a Metal texture in shared memory, and keyboard and mouse events go back the same way.
-- **The VM** is QEMU's `virt` machine with GICv3, HVF and the host CPU. It has an NVMe disk, a USB keyboard and tablet, a ramfb display, VirtIO network, RNG and serial devices, Intel HD Audio, and a TPM 2.0 (TIS) served by swtpm.
+- **The VM** is QEMU's `virt` machine with GICv3, HVF and the host CPU. It has an NVMe disk, a USB keyboard and tablet, the Mac's USB devices you pass through, a ramfb display, VirtIO network, RNG and serial devices, Intel HD Audio, and a TPM 2.0 (TIS) served by swtpm.
 - **The guest agent** is a pair of PowerShell scripts. A SYSTEM relay owns the VirtIO serial port and forwards it to a named pipe. A per-user agent connects to that pipe and handles the clipboard and incoming files.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the internals: the launch plan, the display pipeline, keyboard translation, the agent protocol, the unattended install flow and snapshots.
@@ -141,7 +142,7 @@ flowchart LR
 
 | Component | What SiliconWin changes |
 | --- | --- |
-| **QEMU 11.1.2** | Built with HVF, VNC, slirp, CoreAudio and PNG support. [`0001-ui-60fps-display-refresh.patch`](Scripts/patches/qemu/0001-ui-60fps-display-refresh.patch) raises display refresh from about 30 to 60 fps. [`0002-hvf-skip-unaligned-sections.patch`](Scripts/patches/qemu/0002-hvf-skip-unaligned-sections.patch) fixes an `HV_BAD_ARGUMENT` crash that happens when a TPM is attached under HVF on Macs with 16 KB pages. |
+| **QEMU 11.1.2** | Built with HVF, VNC, slirp, CoreAudio, PNG and libusb support. [`0001-ui-60fps-display-refresh.patch`](Scripts/patches/qemu/0001-ui-60fps-display-refresh.patch) raises display refresh from about 30 to 60 fps. [`0002-hvf-skip-unaligned-sections.patch`](Scripts/patches/qemu/0002-hvf-skip-unaligned-sections.patch) fixes an `HV_BAD_ARGUMENT` crash that happens when a TPM is attached under HVF on Macs with 16 KB pages. |
 | **edk2 UEFI firmware** | [`QemuRamfb.c`](Firmware/src/QemuRamfb.c) offers 18 display modes up to 3840×2160, plus any exact size up to 5120×2880 that the app passes through `fw_cfg`. The stock firmware stops at 1024×768, and Windows on Arm keeps the mode the firmware sets. Built with LLVM (`CLANGDWARF`), with PEIM shadowing enabled so the TPM stack works. |
 | **swtpm 0.10.2 + libtpms 0.10.2** | The software TPM 2.0 that Windows 11 expects. |
 | **libslirp 4.9.5** | User-mode networking, so the VM gets internet access without root. |
@@ -185,7 +186,7 @@ SiliconWin is a young project. Be aware of these limitations:
 - **Fixed resolution while running.** To change the resolution, choose a new one in the VM's settings and restart Windows.
 - **One-way file transfer.** Files go from the Mac to Windows. Shared folders aren't implemented yet.
 - **Text-only clipboard.** Images and files don't go through the clipboard.
-- **No USB passthrough.**
+- **Not every USB device can be passed through.** Devices that macOS uses itself, such as drives, keyboards and audio interfaces, usually stay with the Mac. Windows also needs an ARM64 driver for the device.
 - **x64 Windows is emulated.** It is slow, and less tested than Windows on Arm.
 - **Unsigned builds.** You build and ad-hoc sign the app yourself. There is no notarized download.
 

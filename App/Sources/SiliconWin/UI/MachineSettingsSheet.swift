@@ -9,6 +9,7 @@ struct MachineSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: VMConfiguration
     @State private var errorText: String?
+    @State private var hostUSB = HostUSBDevice.connected()
 
     init(machine: VirtualMachine) {
         self.machine = machine
@@ -49,6 +50,23 @@ struct MachineSettingsSheet: View {
                 Section("Devices") {
                     Toggle("Network (shared with the Mac)", isOn: $draft.networkEnabled)
                     Toggle("Sound", isOn: $draft.soundEnabled)
+                }
+                Section {
+                    ForEach(usbRows) { row in
+                        Toggle(isOn: usbBinding(row)) {
+                            Text(row.name)
+                            Text(row.detail)
+                        }
+                    }
+                    if usbRows.isEmpty {
+                        Text("No USB devices are connected to the Mac.")
+                            .foregroundStyle(.secondary)
+                    }
+                    Button("Refresh") { hostUSB = HostUSBDevice.connected() }
+                } header: {
+                    Text("USB devices")
+                } footer: {
+                    Text("Windows takes over the selected devices while it runs; the Mac can't use them meanwhile. A device plugged in later connects automatically. Devices macOS uses itself, such as drives and keyboards, usually can't be passed through.")
                 }
                 Section("Installation") {
                     LabeledContent("Status", value: statusText)
@@ -99,6 +117,37 @@ struct MachineSettingsSheet: View {
         case .installing: return "Installation in progress"
         case .installed: return "Installed"
         }
+    }
+
+    private struct USBRow: Identifiable {
+        let id: String
+        let name: String
+        let detail: String
+        let selection: USBDeviceSelection
+    }
+
+    /// Connected devices, followed by selected devices that aren't connected.
+    private var usbRows: [USBRow] {
+        var rows = hostUSB.map { device in
+            USBRow(id: device.id, name: device.name,
+                   detail: [device.vendorName, device.id, device.inUseByMac ? "In use by macOS" : nil]
+                       .compactMap { $0 }.joined(separator: " · "),
+                   selection: device.selection)
+        }
+        for device in draft.usbDevices where !rows.contains(where: { $0.id == device.id }) {
+            rows.append(USBRow(id: device.id, name: device.name, detail: "\(device.id) · Not connected", selection: device))
+        }
+        return rows
+    }
+
+    private func usbBinding(_ row: USBRow) -> Binding<Bool> {
+        Binding(
+            get: { draft.usbDevices.contains { $0.id == row.id } },
+            set: { selected in
+                draft.usbDevices.removeAll { $0.id == row.id }
+                if selected { draft.usbDevices.append(row.selection) }
+            }
+        )
     }
 
     private func chooseISO() {

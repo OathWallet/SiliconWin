@@ -16,7 +16,11 @@ APP="$DEST_DIR/SiliconWin.app"
 export TMPDIR="$WORK/tmp"
 mkdir -p "$TMPDIR" "$DEST_DIR"
 
-[ -x "$WORK/prefix/bin/qemu-system-aarch64" ] || "$PROJECT/Scripts/build-qemu.sh"
+QEMU_BIN="$WORK/prefix/bin/qemu-system-aarch64"
+# Older builds lack libusb, which USB device passthrough needs.
+if [ ! -x "$QEMU_BIN" ] || ! grep -q libusb <<<"$(otool -L "$QEMU_BIN")"; then
+  "$PROJECT/Scripts/build-qemu.sh"
+fi
 [ -f "$WORK/firmware/siliconwin-aarch64-code.fd" ] || "$PROJECT/Scripts/build-firmware.sh"
 [ -x "$WORK/prefix/bin/swtpm" ] || "$PROJECT/Scripts/build-tpm.sh"
 VIRTIO_ISO="$WORK/downloads/virtio-win-$VIRTIO_WIN_VERSION.iso"
