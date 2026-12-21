@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- `Scripts/build-qemu.sh` creates its Python virtual environment with Homebrew's Python. With `/usr/bin` first in `PATH`, it used Apple's Python 3.9, and QEMU's `configure` failed with "found no usable tomli". An existing environment with Python older than 3.11 is replaced.
+
 ## [1.0.0] - 2026-10-03
 
 The first public release.

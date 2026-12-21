@@ -22,14 +22,21 @@ mkdir -p "$PREFIX" "$SRC" "$TMPDIR" "$PIP_CACHE_DIR"
 
 log() { printf '\n==> %s\n' "$*"; }
 
+# Set PATH first so the virtualenv is created from Homebrew's Python, not
+# /usr/bin/python3 (Apple's 3.9), which QEMU's configure rejects (no tomllib).
+export PATH="$VENV/bin:$PREFIX/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
 # 1. meson + ninja in a private virtualenv ------------------------------------
+# QEMU needs Python >= 3.11 (tomllib); rebuild a virtualenv made from an older one.
+if [ -x "$VENV/bin/python3" ] && ! "$VENV/bin/python3" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
+  log "Removing build virtualenv made with Python < 3.11"
+  rm -rf "$VENV"
+fi
 if [ ! -x "$VENV/bin/ninja" ] || [ ! -x "$VENV/bin/meson" ]; then
   log "Creating build virtualenv with meson + ninja"
   python3 -m venv "$VENV"
   "$VENV/bin/pip" install --quiet --upgrade pip meson ninja
 fi
-
-export PATH="$VENV/bin:$PREFIX/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:/opt/homebrew/lib/pkgconfig:/opt/homebrew/share/pkgconfig:/opt/homebrew/opt/libffi/lib/pkgconfig"
 
 # 2. libslirp (user-mode networking: gives the VM internet without root) -----
